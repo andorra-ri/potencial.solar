@@ -16,7 +16,7 @@ import { toFeatureCollection } from '/@/utils';
 import type { Roof, Building, Marker } from '/@/types';
 import config from '/@/config.yaml';
 
-const { t } = useI18n();
+const { t, te } = useI18n();
 const status = ref<string>();
 
 const { addLayer, addPopup } = useMap();
@@ -62,8 +62,10 @@ onMounted(async () => {
     await loadRoofs();
 
     status.value = undefined;
-  } catch {
-    status.value = 'status.ERROR';
+  } catch (error) {
+    const isStatusError = error instanceof Error && /^ERROR_[A-Z0-9_]+$/.test(error.message);
+    const key = isStatusError ? `status.${error.message}` : '';
+    status.value = key && te(key) ? key : 'status.ERROR';
   }
 });
 </script>
